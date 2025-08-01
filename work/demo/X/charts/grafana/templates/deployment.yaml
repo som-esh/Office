@@ -1,0 +1,47 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  labels:
+    app: grafana
+  name: grafana
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: grafana
+  strategy:
+    type: Recreate
+  template:
+    metadata:
+      labels:
+        app: grafana
+    spec:
+      securityContext:
+        runAsUser: 472
+        runAsGroup: 472
+        fsGroup: 472
+      containers:
+        - image: grafana/grafana:10.4.2
+          name: grafana
+          ports:
+            - containerPort: 3000
+              protocol: TCP
+          volumeMounts:
+            - mountPath: /etc/grafana/provisioning/datasources
+              name: grafana-config
+            - mountPath: /var/lib/grafana
+              name: grafana-storage
+#            - mountPath: /etc/grafana/dashboards
+#              name: grafana-claim2
+      restartPolicy: Always
+      volumes:
+        - name: grafana-config
+          configMap:
+            name: grafana-datasource
+        - name: grafana-storage
+          persistentVolumeClaim:
+            claimName: grafana-storage
+#        - name: grafana-claim2
+#          persistentVolumeClaim:
+#            claimName: grafana-claim2
+status: {}

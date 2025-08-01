@@ -1,0 +1,41 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  labels:
+    app: tempo
+  name: tempo
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: tempo
+  strategy: {}
+  template:
+    metadata:
+      labels:
+        app: tempo
+    spec:
+      containers:
+        - args:
+             - --target=all
+             - --storage.trace.backend=local
+             - --storage.trace.local.path=/var/tempo
+             - --auth.enabled=false
+             - --server.http-listen-port=3200
+#             - -config.file=/etc/tempo.yaml
+          image: grafana/tempo:2.4.1
+          name: tempo
+          ports:
+            - containerPort: 14250
+            - containerPort: 4317
+            - containerPort: 3200
+          resources: {}
+#          volumeMounts:
+#            - mountPath: /etc/tempo.yaml
+#              name: tempo-claim0
+      restartPolicy: Always
+      volumes:
+        - name: tempo-claim0
+          configMap:
+            name: tempo
+status: {}

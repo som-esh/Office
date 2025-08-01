@@ -1,0 +1,33 @@
+apiVersion: v1
+kind: Service
+metadata:
+  annotations:
+    meta.helm.sh/release-name: loki
+    meta.helm.sh/release-namespace: tracing
+  creationTimestamp: "2024-05-22T02:55:02Z"
+  labels:
+    app: loki
+    app.kubernetes.io/managed-by: Helm
+  name: loki
+  namespace: tracing
+  resourceVersion: "6015824"
+  uid: 8e8bdb5d-1fb6-40c7-b528-4051dbf7b624
+spec:
+  clusterIP: 10.100.181.201
+  clusterIPs:
+    - 10.100.181.201
+  internalTrafficPolicy: Cluster
+  ipFamilies:
+    - IPv4
+  ipFamilyPolicy: SingleStack
+  ports:
+    - name: "3100"
+      port: 3100
+      protocol: TCP
+      targetPort: 3100
+  selector:
+    app: loki
+  sessionAffinity: None
+  type: ClusterIP
+status:
+  loadBalancer: {}

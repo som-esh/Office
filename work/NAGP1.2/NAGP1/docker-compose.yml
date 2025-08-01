@@ -1,0 +1,78 @@
+version: '3.8'
+services:
+  consul-server:
+    image: consul:latest
+    ports:
+      - "8500:8500"
+    command: "agent -dev -client 0.0.0.0"
+
+  api-gateway:
+    build: ./api-gateway
+    ports:
+      - "3000:3000"
+    environment:
+      - JWT_SECRET=ecom-secret
+    depends_on:
+      - consul-server
+
+  auth-service:
+    build: ./auth-service
+    environment:
+      - JWT_SECRET=ecom-secret
+    depends_on:
+      - consul-server
+
+  product-service:
+    build: ./product-service
+    deploy:
+      replicas: 2
+    depends_on:
+      - consul-server
+
+  order-service:
+    build: ./order-service
+    deploy:
+      replicas: 2
+    depends_on:
+      - consul-server
+
+  cart-service:
+    build: ./cart-service
+    deploy:
+      replicas: 2
+    depends_on:
+      - consul-server
+
+  notification-service:
+    build: ./notification-service
+    deploy:
+      replicas: 2
+    depends_on:
+      - consul-server
+
+networks:
+  default:
+    driver: bridge
+
+# version: '3'
+# services:
+#   auth-service:
+#     build: ./auth-service
+#     ports:
+#       - '3001:3001'
+#   product-service:
+#     build: ./product-service
+#     ports:
+#       - '3002:3002'
+#   cart-service:
+#     build: ./cart-service
+#     ports:
+#       - '3003:3003'
+#   order-service:
+#     build: ./order-service
+#     ports:
+#       - '3004:3004'
+#   api-gateway:
+#     build: ./api-gateway
+#     ports:
+#       - '3000:3000'

@@ -1,0 +1,57 @@
+version: '3'
+services:
+  # consul:
+  #   image: consul:1.15.4
+  #   container_name: consul
+  #   ports:
+  #     - "8500:8500"
+  #     - "8600:8600/udp"
+  #   environment:
+  #     - 'CONSUL_LOCAL_CONFIG={"disable_peer_checks": true}'
+  #   command: "consul agent -dev -client=0.0.0.0"
+  auth-service:
+    build: ./auth-service
+    ports:
+      - '3001:3001'
+    # depends_on:
+    #   - consul
+    restart: always
+  product-service:
+    build: ./product-service
+    ports:
+      - '3002:3002'
+    # depends_on:
+    #   - consul
+    restart: always
+  cart-service:
+    build: ./cart-service
+    ports:
+      - '3003:3003'
+    # depends_on:
+    #   - consul
+    restart: always
+  order-service:
+    build: ./order-service
+    ports:
+      - '3004:3004'
+    # depends_on:
+    #   - consul
+    restart: always
+  notification-service:
+    build: ./notification-service
+    ports:
+      - '3005:3005'
+    # depends_on:
+    #   - consul
+    restart: always
+  api-gateway:
+    build: ./api-gateway
+    ports:
+      - '3000:3000'
+    depends_on:
+      - auth-service
+      - product-service
+      - cart-service
+      - order-service
+      - notification-service
+    restart: always

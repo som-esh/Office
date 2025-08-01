@@ -1,0 +1,42 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  labels:
+    app: app-c
+  name: app-c
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: app-c
+  strategy: {}
+  template:
+    metadata:
+      labels:
+        app: app-c
+    spec:
+      containers:
+        - env:
+            - name: MANAGEMENT_METRICS_TAGS_APPLICATION
+              value: app-c
+            - name: OTEL_EXPORTER_OTLP_ENDPOINT
+              value: http://tempo:4317
+            - name: OTEL_METRICS_EXPORTER
+              value: none
+            - name: OTEL_RESOURCE_ATTRIBUTES
+              value: compose_service=app-c
+            - name: OTEL_SERVICE_NAME
+              value: app-c
+            - name: SPRING_APPLICATION_NAME
+              value: app-c
+            - name: TARGET_ONE_HOST
+              value: app-b
+            - name: TARGET_TWO_HOST
+              value: app-c
+          image: singhsomesh/app:latest
+          name: app-c
+          ports:
+            - containerPort: 8080
+          resources: {}
+      restartPolicy: Always
+status: {}
